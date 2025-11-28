@@ -1,0 +1,4 @@
+PyQt5
+EbookLib
+beautifulsoup4
+edge-tts
