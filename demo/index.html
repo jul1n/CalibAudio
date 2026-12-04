@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CalibAudio — vos EPUB en livres audio M4B, dans Calibre</title>
+<meta name="description" content="Plugin Calibre qui convertit un EPUB en livre audio M4B chapitré avec les voix neuronales de Microsoft Edge et FFmpeg. Démonstration, aperçu des voix et installation.">
+<meta name="theme-color" content="#151918">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#ecouter">Aller à la démonstration</a>
+<header>
+  <a class="brand" href="#">calibaudio<span>♪</span></a>
+  <nav aria-label="Navigation principale">
+    <a href="#ecouter">Démonstration</a>
+    <a href="#installer">Installer</a>
+    <a href="https://github.com/jul1n/CalibAudio" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">PLUGIN CALIBRE · EPUB → M4B</p>
+    <h1>Votre bibliothèque<br><em>se met à parler.</em></h1>
+    <div class="hero-side">
+      <p>Sélectionnez un EPUB dans Calibre, choisissez une voix : chaque chapitre est lu par une voix neuronale Microsoft Edge, puis assemblé en un livre audio M4B chapitré, rangé dans la fiche du livre.</p>
+      <div class="cta">
+        <a class="primary" href="CalibAudio-plugin.zip" download>Télécharger le plugin</a>
+        <a class="secondary" href="#ecouter">Écouter un aperçu ↓</a>
+      </div>
+      <p class="quiet">Windows, macOS ou Linux · Calibre 5 ou plus récent · FFmpeg requis.</p>
+    </div>
+  </section>
+
+  <section id="ecouter">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">ÉCOUTER</p>
+        <h2>Choisissez une voix</h2>
+      </div>
+      <p>L’aperçu utilise les voix de votre navigateur. Dans Microsoft Edge, ce sont les mêmes voix neuronales que le plugin.</p>
+    </div>
+    <div class="panel listen">
+      <blockquote class="excerpt" id="excerpt">
+        <p class="excerpt-head">Jules Verne · <cite>Le Tour du monde en quatre-vingts jours</cite> · chapitre I</p>
+        <p id="excerpt-text">En l’année 1872, la maison portant le numéro 7 de Saville-row, Burlington Gardens — maison dans laquelle Sheridan mourut en 1814 —, était habitée par Phileas Fogg, esq., l’un des membres les plus singuliers et les plus remarqués du Reform-Club de Londres, bien qu’il semblât prendre à tâche de ne rien faire qui pût attirer l’attention.</p>
+      </blockquote>
+      <div class="controls">
+        <label class="ctl"><span>Voix</span><select id="voice"></select></label>
+        <label class="ctl"><span>Vitesse <output id="rate-out">+0 %</output></span><input type="range" id="rate" min="-50" max="50" step="5" value="0"></label>
+        <button type="button" class="primary" id="play">▶ Écouter</button>
+      </div>
+      <p class="quiet" id="voice-note" role="status"></p>
+      <p class="setting">Réglage équivalent dans le plugin : <code id="plugin-setting">fr-FR-DeniseNeural · +0%</code></p>
+    </div>
+  </section>
+
+  <section id="conversion">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">CONVERTIR</p>
+        <h2>Du livre au fichier</h2>
+      </div>
+      <p>Une conversion simulée, au rythme accéléré : le plugin suit exactement ces étapes.</p>
+    </div>
+    <div class="panel convert">
+      <div class="convert-side">
+        <div class="book-card">
+          <span class="fmt">EPUB</span>
+          <strong>Le Tour du monde en quatre-vingts jours</strong>
+          <span class="quiet">Jules Verne · 37 chapitres</span>
+        </div>
+        <button type="button" class="primary" id="start">Créer Livre Audio (Edge TTS)</button>
+        <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+        <div class="book-card result" id="result" hidden>
+          <span class="fmt m4b">M4B</span>
+          <strong>Ajouté à la fiche du livre</strong>
+          <span class="quiet">37 chapitres navigables · 48 kbit/s · environ 7 h d’écoute</span>
+        </div>
+      </div>
+      <div class="log" id="log" role="log" aria-live="polite" aria-label="Journal de conversion"><p class="quiet">Le journal du plugin s’affichera ici.</p></div>
+    </div>
+  </section>
+
+  <section id="installer">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">INSTALLER</p>
+        <h2>En cinq minutes</h2>
+      </div>
+      <p>Une seule fois : ensuite, un bouton dans la barre d’outils de Calibre.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>FFmpeg</h3><p>Téléchargez <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener">FFmpeg</a> (version statique) et notez le chemin de <code>ffmpeg.exe</code>, par exemple <code>C:\ffmpeg\bin\ffmpeg.exe</code>.</p></li>
+      <li><h3>edge-tts dans Calibre</h3><p>Dans une invite de commandes : <code>"C:\Program Files\Calibre2\calibre-debug.exe" --pip-install edge-tts</code></p></li>
+      <li><h3>Le plugin</h3><p>Calibre → Préférences → Extensions → <strong>Charger une extension depuis un fichier</strong> : choisissez <a href="CalibAudio-plugin.zip" download>CalibAudio-plugin.zip</a>, puis redémarrez Calibre.</p></li>
+      <li><h3>Premier livre</h3><p>Sélectionnez un EPUB, cliquez sur <strong>Créer Livre Audio (Edge TTS)</strong>, indiquez FFmpeg la première fois, choisissez la voix et lancez.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="grid3">
+      <div>
+        <h3>Des chapitres, pas un bloc</h3>
+        <p>Le plugin suit la table des matières de l’EPUB : chaque chapitre devient un repère du M4B, que votre lecteur audio affiche et permet de sauter.</p>
+      </div>
+      <div>
+        <h3>Sans Calibre ?</h3>
+        <p>La <a href="https://github.com/jul1n/CalibAudio/tree/master/CalibAudioStandalone" target="_blank" rel="noopener">version autonome</a> fait la même conversion depuis une petite fenêtre Python, sans bibliothèque Calibre.</p>
+      </div>
+      <div>
+        <h3>Sans rien installer ?</h3>
+        <p><a href="https://jul1n.github.io/AudioLivreur/" target="_blank" rel="noopener">AudioLivreur</a> transforme vos livres en audio directement dans le navigateur.</p>
+      </div>
+    </div>
+    <p class="quiet note">Les voix Edge sont générées en ligne par Microsoft : une connexion internet est nécessaire pendant la conversion.</p>
+  </section>
+</main>
+<footer>
+  <a class="brand" href="https://cosmics.fr/">cosmics<span>✳</span></a>
+  <p>CalibAudio · plugin Calibre libre</p>
+  <a href="https://github.com/jul1n/CalibAudio" target="_blank" rel="noopener">Le code sur GitHub ↗</a>
+</footer>
+</body>
+</html>
