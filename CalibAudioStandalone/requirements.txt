@@ -1,4 +1,5 @@
-PyQt5
+# PyQt5 5.15.12 crashes when the window opens on Windows 11
+PyQt5==5.15.11
 EbookLib
 beautifulsoup4
 edge-tts
