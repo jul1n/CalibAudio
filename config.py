@@ -3,7 +3,7 @@
 from __future__ import (unicode_literals, division, absolute_import,
                         print_function)
 
-__license__   = 'GPL v3'
+__license__   = 'MIT'
 __copyright__ = '2025, Custom Plugin'
 __docformat__ = 'restructuredtext en'
 

@@ -6,7 +6,7 @@ Ce plugin permet de convertir vos livres EPUB en livres audio (M4B) en utilisant
 
 > **Le texte du livre est envoyé par Internet au service de voix de Microsoft**, qui renvoie l'audio. N'utilisez pas ce plugin pour un texte confidentiel.
 
-La version 1.1.0 répare le plugin, qui ne pouvait convertir aucun livre. Elle a été contrôlée avec un Calibre simulé, d'après le code source de Calibre 5.0 à 9.21, mais pas encore dans un vrai Calibre.
+La version 1.1.0 répare le plugin, qui ne pouvait convertir aucun livre. Elle a été essayée dans Calibre 9.21 sur Windows ; pour les versions 5 à 9, elle a été contrôlée d'après le code source de Calibre.
 
 ## Prérequis
 
@@ -59,3 +59,7 @@ Si plusieurs livres sont sélectionnés, seul le premier est converti.
 ## Tests
 
 `python -m unittest discover -s tests` : sans Calibre, sans Qt, sans Internet. L'automatisation ne publie le plugin que s'ils passent.
+
+## Licence
+
+Le code est sous [licence MIT](LICENSE). Calibre, dans lequel le plugin s'exécute, est sous licence GPL v3 ; FFmpeg et edge-tts gardent leur propre licence.
