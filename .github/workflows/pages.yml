@@ -3,7 +3,7 @@ name: Page de démonstration GitHub Pages
 on:
   push:
     branches: [master]
-    paths: ["demo/**", ".github/workflows/pages.yml", "*.py", "images/**"]
+    paths: ["demo/**", ".github/workflows/pages.yml", "*.py", "images/**", "tests/**"]
   workflow_dispatch:
 
 permissions:
@@ -23,11 +23,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Rien n’est publié si le plugin ne passe pas ses tests
+      - run: python3 -m unittest discover -s tests
       # Le plugin prêt à charger dans Calibre (fichiers à la racine du zip).
       # Le fichier plugin-import-name déclare l’espace calibre_plugins.edge_tts_audiobook utilisé par les imports.
       - run: |
           touch plugin-import-name-edge_tts_audiobook.txt
-          zip -X demo/CalibAudio-plugin.zip __init__.py config.py ui.py worker.py install_deps.py images/icon.png plugin-import-name-edge_tts_audiobook.txt
+          zip -X demo/CalibAudio-plugin.zip __init__.py config.py external_tools.py ui.py worker.py images/icon.png plugin-import-name-edge_tts_audiobook.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: demo

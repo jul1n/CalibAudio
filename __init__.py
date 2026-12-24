@@ -10,7 +10,7 @@ class EdgeTTSPlugin(InterfacePlugin):
     description         = 'Convertir EPUB en Audiobook M4B avec Edge TTS'
     supported_platforms = ['windows', 'osx', 'linux']
     author              = 'Julien'
-    version             = (1, 0, 6)
+    version             = (1, 1, 0)
     minimum_calibre_version = (5, 0, 0)
 
     actual_plugin       = 'calibre_plugins.edge_tts_audiobook.ui:EdgeTTSAction'
