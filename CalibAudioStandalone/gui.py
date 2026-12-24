@@ -1,7 +1,6 @@
 import sys
 import os
 import asyncio
-import json
 from PyQt5.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
     QLineEdit, QPushButton, QFileDialog, QComboBox, QCheckBox, 
@@ -9,7 +8,7 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import QThread, pyqtSignal, Qt
 
-from converter import Converter
+from converter import Converter, default_output_path, find_ffmpeg, free_path
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -21,6 +20,10 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
         layout = QVBoxLayout(central_widget)
         
+        # Created first: load_voices writes in it when the voices cannot be downloaded
+        self.log_view = QTextEdit()
+        self.log_view.setReadOnly(True)
+
         # File Selection
         file_group = QGroupBox("Input File")
         file_layout = QHBoxLayout()
@@ -60,9 +63,8 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.progress_bar)
         
         # Log
-        self.log_view = QTextEdit()
-        self.log_view.setReadOnly(True)
         layout.addWidget(self.log_view)
+        self.log_message("The text of the book is sent to Microsoft's online voice service, which returns the audio.")
         
         # Buttons
         btn_layout = QHBoxLayout()
@@ -97,8 +99,8 @@ class MainWindow(QMainWindow):
             for v in sorted_voices:
                 self.voice_combo.addItem(f"{v['ShortName']} ({v['Gender']})", v['ShortName'])
                 
-            # Set default to a French voice if available
-            index = self.voice_combo.findText("fr-FR-VivienneNeural", Qt.MatchContains)
+            # Set default to a voice from France if available
+            index = self.voice_combo.findText("fr-FR-", Qt.MatchStartsWith)
             if index >= 0:
                 self.voice_combo.setCurrentIndex(index)
                 
@@ -115,11 +117,17 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Error", "Please select a valid EPUB file.")
             return
             
-        ffmpeg_path = self.ffmpeg_path_edit.text()
-        # Simple check if ffmpeg is in path or absolute
-        if shutil.which(ffmpeg_path) is None and not os.path.exists(ffmpeg_path):
+        ffmpeg_path = find_ffmpeg(self.ffmpeg_path_edit.text())
+        if not ffmpeg_path:
              QMessageBox.warning(self, "Error", "FFmpeg not found. Please check the path.")
              return
+
+        overwrite = False
+        output_path = default_output_path(epub_path)
+        if os.path.exists(output_path):
+            overwrite = self.ask_overwrite(output_path)
+            if overwrite is None:
+                return
 
         self.start_btn.setEnabled(False)
         self.cancel_btn.setEnabled(True)
@@ -132,7 +140,7 @@ class MainWindow(QMainWindow):
         keep_mp3s = self.keep_mp3s_chk.isChecked()
         
         self.worker_thread = QThread()
-        self.converter = Converter(epub_path, ffmpeg_path, voice, rate, volume, keep_mp3s)
+        self.converter = Converter(epub_path, ffmpeg_path, voice, rate, volume, keep_mp3s, overwrite)
         self.converter.moveToThread(self.worker_thread)
         
         self.worker_thread.started.connect(self.converter.run)
@@ -144,6 +152,17 @@ class MainWindow(QMainWindow):
         self.worker_thread.finished.connect(self.worker_thread.deleteLater)
         
         self.worker_thread.start()
+
+    def ask_overwrite(self, output_path):
+        """True to replace the existing file, False to keep both, None to cancel."""
+        box = QMessageBox(QMessageBox.Warning, "File already exists",
+                          f"This audiobook already exists:\n{output_path}", parent=self)
+        keep_btn = box.addButton(f"Keep both ({os.path.basename(free_path(output_path))})", QMessageBox.AcceptRole)
+        replace_btn = box.addButton("Replace", QMessageBox.DestructiveRole)
+        box.addButton(QMessageBox.Cancel)
+        box.setDefaultButton(keep_btn)
+        box.exec_()
+        return {keep_btn: False, replace_btn: True}.get(box.clickedButton())
 
     def cancel_conversion(self):
         if self.converter:
@@ -163,5 +182,3 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Success", message)
         else:
             QMessageBox.critical(self, "Error", message)
-
-import shutil

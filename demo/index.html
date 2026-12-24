@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CalibAudio — vos EPUB en livres audio M4B, dans Calibre</title>
-<meta name="description" content="Plugin Calibre qui convertit un EPUB en livre audio M4B chapitré avec les voix neuronales de Microsoft Edge et FFmpeg. Démonstration, aperçu des voix et installation.">
+<meta name="description" content="Plugin Calibre qui convertit un EPUB en livre audio M4B chapitré avec les voix neuronales en ligne de Microsoft et FFmpeg. Le texte du livre est envoyé à Microsoft. Démonstration, aperçu des voix et installation.">
 <meta name="theme-color" content="#151918">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="shared.css">
@@ -26,12 +26,13 @@
     <p class="eyebrow">PLUGIN CALIBRE · EPUB → M4B</p>
     <h1>Votre bibliothèque<br><em>se met à parler.</em></h1>
     <div class="hero-side">
-      <p>Sélectionnez un EPUB dans Calibre, choisissez une voix : chaque chapitre est lu par une voix neuronale Microsoft Edge, puis assemblé en un livre audio M4B chapitré, rangé dans la fiche du livre.</p>
+      <p>Sélectionnez un EPUB dans Calibre, choisissez une voix : le texte est envoyé au service de voix en ligne de Microsoft, qui renvoie l’audio, puis FFmpeg assemble un livre audio M4B chapitré, rangé dans la fiche du livre.</p>
       <div class="cta">
         <a class="primary" href="CalibAudio-plugin.zip" download>Télécharger le plugin</a>
         <a class="secondary" href="#ecouter">Écouter un aperçu ↓</a>
       </div>
-      <p class="quiet">Windows, macOS ou Linux · Calibre 5 ou plus récent · FFmpeg requis.</p>
+      <p class="quiet">Windows · Calibre 5 ou plus récent · FFmpeg et Python requis. Prévu aussi pour macOS et Linux, mais pas essayé.</p>
+      <p class="quiet"><strong>Version 1.1.0.</strong> Les versions précédentes ne pouvaient convertir aucun livre. Celle-ci est réparée et essayée dans Calibre 9.21 sur Windows.</p>
     </div>
   </section>
 
@@ -41,7 +42,7 @@
         <p class="eyebrow">ÉCOUTER</p>
         <h2>Choisissez une voix</h2>
       </div>
-      <p>L’aperçu utilise les voix de votre navigateur. Dans Microsoft Edge, ce sont les mêmes voix neuronales que le plugin.</p>
+      <p>L’aperçu utilise les voix de votre navigateur, pas le plugin. Dans Microsoft Edge, les voix « Online » viennent du même service que celles du plugin : l’extrait est alors envoyé à Microsoft.</p>
     </div>
     <div class="panel listen">
       <blockquote class="excerpt" id="excerpt">
@@ -64,7 +65,7 @@
         <p class="eyebrow">CONVERTIR</p>
         <h2>Du livre au fichier</h2>
       </div>
-      <p>Une conversion simulée, au rythme accéléré : le plugin suit exactement ces étapes.</p>
+      <p>Une simulation très accélérée, qui ne convertit rien et n’envoie rien. Le plugin passe par ces étapes, mais un vrai livre demande bien plus de temps.</p>
     </div>
     <div class="panel convert">
       <div class="convert-side">
@@ -73,15 +74,15 @@
           <strong>Le Tour du monde en quatre-vingts jours</strong>
           <span class="quiet">Jules Verne · 37 chapitres</span>
         </div>
-        <button type="button" class="primary" id="start">Créer Livre Audio (Edge TTS)</button>
+        <button type="button" class="primary" id="start">Lancer la simulation</button>
         <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
         <div class="book-card result" id="result" hidden>
           <span class="fmt m4b">M4B</span>
-          <strong>Ajouté à la fiche du livre</strong>
-          <span class="quiet">37 chapitres navigables · 48 kbit/s · environ 7 h d’écoute</span>
+          <strong>Fin de la simulation</strong>
+          <span class="quiet">Le plugin ajouterait ici un M4B de 37 chapitres à la fiche du livre.</span>
         </div>
       </div>
-      <div class="log" id="log" role="log" aria-live="polite" aria-label="Journal de conversion"><p class="quiet">Le journal du plugin s’affichera ici.</p></div>
+      <div class="log" id="log" role="log" aria-live="polite" aria-label="Journal de conversion"><p class="quiet">Le journal de la simulation s’affichera ici.</p></div>
     </div>
   </section>
 
@@ -89,15 +90,15 @@
     <div class="section-heading">
       <div>
         <p class="eyebrow">INSTALLER</p>
-        <h2>En cinq minutes</h2>
+        <h2>En quatre étapes</h2>
       </div>
       <p>Une seule fois : ensuite, un bouton dans la barre d’outils de Calibre.</p>
     </div>
     <ol class="steps">
       <li><h3>FFmpeg</h3><p>Téléchargez <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener">FFmpeg</a> (version statique) et notez le chemin de <code>ffmpeg.exe</code>, par exemple <code>C:\ffmpeg\bin\ffmpeg.exe</code>.</p></li>
-      <li><h3>edge-tts dans Calibre</h3><p>Dans une invite de commandes : <code>"C:\Program Files\Calibre2\calibre-debug.exe" --pip-install edge-tts</code></p></li>
-      <li><h3>Le plugin</h3><p>Calibre → Préférences → Extensions → <strong>Charger une extension depuis un fichier</strong> : choisissez <a href="CalibAudio-plugin.zip" download>CalibAudio-plugin.zip</a>, puis redémarrez Calibre.</p></li>
-      <li><h3>Premier livre</h3><p>Sélectionnez un EPUB, cliquez sur <strong>Créer Livre Audio (Edge TTS)</strong>, indiquez FFmpeg la première fois, choisissez la voix et lancez.</p></li>
+      <li><h3>Python et edge-tts</h3><p>Installez <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a>, puis dans une invite de commandes : <code>py -m pip install edge-tts</code>. Le plugin cherche ce Python tout seul. Celui de Calibre ne convient pas.</p></li>
+      <li><h3>Le plugin</h3><p>Calibre → Préférences → Extensions → <strong>Charger une extension à partir d’un fichier</strong> : choisissez <a href="CalibAudio-plugin.zip" download>CalibAudio-plugin.zip</a>, puis redémarrez Calibre.</p></li>
+      <li><h3>Premier livre</h3><p>Sélectionnez un EPUB, cliquez sur <strong>Créer Livre Audio (Edge TTS)</strong>, indiquez FFmpeg la première fois, cliquez sur <strong>Vérifier</strong> pour contrôler Python, choisissez la voix et lancez.</p></li>
     </ol>
   </section>
 
@@ -105,18 +106,18 @@
     <div class="grid3">
       <div>
         <h3>Des chapitres, pas un bloc</h3>
-        <p>Le plugin suit la table des matières de l’EPUB : chaque chapitre devient un repère du M4B, que votre lecteur audio affiche et permet de sauter.</p>
+        <p>Chaque fichier interne de l’EPUB, le plus souvent un chapitre, devient un repère du M4B, avec le titre de la table des matières. Les textes de moins de 100 caractères, comme une page de titre, ne sont pas lus.</p>
       </div>
       <div>
         <h3>Sans Calibre ?</h3>
-        <p>La <a href="https://github.com/jul1n/CalibAudio/tree/master/CalibAudioStandalone" target="_blank" rel="noopener">version autonome</a> fait la même conversion depuis une petite fenêtre Python, sans bibliothèque Calibre.</p>
+        <p>La <a href="https://github.com/jul1n/CalibAudio/tree/master/CalibAudioStandalone" target="_blank" rel="noopener">version autonome</a> fait la même conversion depuis une petite fenêtre Python, en anglais, sans bibliothèque Calibre. Elle envoie aussi le texte à Microsoft.</p>
       </div>
       <div>
         <h3>Sans rien installer ?</h3>
         <p><a href="https://jul1n.github.io/AudioLivreur/" target="_blank" rel="noopener">AudioLivreur</a> transforme vos livres en audio directement dans le navigateur.</p>
       </div>
     </div>
-    <p class="quiet note">Les voix Edge sont générées en ligne par Microsoft : une connexion internet est nécessaire pendant la conversion.</p>
+    <p class="quiet note">Pendant la conversion, tout le texte du livre est envoyé par Internet au service de voix de Microsoft : évitez les textes confidentiels. Le plugin passe par edge-tts, un outil libre que Microsoft ne garantit pas ; il peut cesser de fonctionner si le service change.</p>
   </section>
 </main>
 <footer>

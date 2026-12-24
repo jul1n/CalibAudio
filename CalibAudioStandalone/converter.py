@@ -3,18 +3,41 @@ import shutil
 import tempfile
 import subprocess
 import re
+import time
 import asyncio
 import ebooklib
 from ebooklib import epub
 from bs4 import BeautifulSoup
 from PyQt5.QtCore import QObject, pyqtSignal
 
+def find_ffmpeg(path):
+    """Accepts a full path or a command name such as "ffmpeg", looked up in the PATH."""
+    path = path.strip().strip('"')
+    if os.path.isfile(path):
+        return path
+    return shutil.which(path or 'ffmpeg')
+
+def default_output_path(epub_path):
+    return os.path.splitext(epub_path)[0] + '.m4b'
+
+def free_path(path):
+    """path if nothing is there, otherwise "name (2).ext", "name (3).ext"..."""
+    base, ext = (path, '') if os.path.isdir(path) else os.path.splitext(path)
+    candidate, n = path, 2
+    while os.path.exists(candidate):
+        candidate = f"{base} ({n}){ext}"
+        n += 1
+    return candidate
+
+def ffmeta_escape(text):
+    return re.sub(r'([=;#\\])', r'\\\1', ' '.join(text.split()))
+
 class Converter(QObject):
     progress_update = pyqtSignal(int, int, str)
     log_message = pyqtSignal(str)
     finished = pyqtSignal(bool, str)
 
-    def __init__(self, epub_path, ffmpeg_path, voice, rate, volume, keep_mp3s=False):
+    def __init__(self, epub_path, ffmpeg_path, voice, rate, volume, keep_mp3s=False, overwrite=False):
         super().__init__()
         self.epub_path = epub_path
         self.ffmpeg_path = ffmpeg_path
@@ -22,6 +45,7 @@ class Converter(QObject):
         self.rate = rate
         self.volume = volume
         self.keep_mp3s = keep_mp3s
+        self.overwrite = overwrite
         self.cancel_requested = False
 
     def run(self):
@@ -33,8 +57,10 @@ class Converter(QObject):
             self.finished.emit(False, str(e))
 
     def do_work(self):
-        if not os.path.exists(self.ffmpeg_path):
+        ffmpeg = find_ffmpeg(self.ffmpeg_path)
+        if not ffmpeg:
             raise Exception("FFmpeg executable not found.")
+        self.ffmpeg_path = ffmpeg
 
         self.log_message.emit(f"Processing: {self.epub_path}")
         
@@ -50,7 +76,12 @@ class Converter(QObject):
         # 2. Temp Dir
         temp_dir = tempfile.mkdtemp(prefix="calibaudio_")
         self.log_message.emit(f"Temp directory: {temp_dir}")
+        try:
+            self.convert(chapters, temp_dir)
+        finally:
+            shutil.rmtree(temp_dir, ignore_errors=True)
 
+    def convert(self, chapters, temp_dir):
         mp3_files = []
         total_steps = len(chapters) + 1
 
@@ -61,11 +92,10 @@ class Converter(QObject):
 
         for i, (title, text) in enumerate(chapters):
             if self.cancel_requested:
-                shutil.rmtree(temp_dir, ignore_errors=True)
                 self.finished.emit(False, "Cancelled by user.")
                 return
 
-            safe_title = "".join([c for c in title if c.isalnum() or c in (' ', '-', '_')]).strip()
+            safe_title = "".join([c for c in title if c.isalnum() or c in (' ', '-', '_')])[:80].strip()
             if not safe_title:
                 safe_title = f"Chapter_{i+1}"
             
@@ -76,7 +106,7 @@ class Converter(QObject):
             self.log_message.emit(f"[{i+1}/{len(chapters)}] Generating audio: {title}...")
 
             try:
-                loop.run_until_complete(self.generate_tts(text, filepath))
+                self.generate_with_retries(loop, text, filepath)
             except Exception as e:
                 self.log_message.emit(f"Error generating chapter: {e}")
                 raise e
@@ -87,31 +117,38 @@ class Converter(QObject):
 
         # 4. Merge
         if self.cancel_requested:
-            shutil.rmtree(temp_dir, ignore_errors=True)
             self.finished.emit(False, "Cancelled by user.")
             return
 
         self.progress_update.emit(total_steps - 1, total_steps, "Merging to M4B...")
         self.log_message.emit("Merging with FFmpeg...")
         
-        output_dir = os.path.dirname(self.epub_path)
-        base_name = os.path.splitext(os.path.basename(self.epub_path))[0]
-        output_m4b = os.path.join(output_dir, f"{base_name}.m4b")
-        
-        self.merge_audio(mp3_files, output_m4b)
+        # The audiobook is only put in place once complete, so a failure never damages an existing file
+        temp_m4b = os.path.join(temp_dir, "audiobook.m4b")
+        self.merge_audio(mp3_files, temp_m4b)
+
+        output_m4b = default_output_path(self.epub_path)
+        if not self.overwrite:
+            output_m4b = free_path(output_m4b)
+        partial = free_path(output_m4b + ".part")
+        try:
+            shutil.copyfile(temp_m4b, partial)
+            os.replace(partial, output_m4b)
+        except OSError:
+            if os.path.exists(partial):
+                os.remove(partial)
+            raise
         self.log_message.emit(f"Created M4B: {output_m4b}")
 
         # 5. Cleanup
         if self.keep_mp3s:
-            mp3_export_dir = os.path.join(output_dir, f"{base_name}_MP3s")
-            if not os.path.exists(mp3_export_dir):
-                os.makedirs(mp3_export_dir)
+            mp3_export_dir = free_path(os.path.splitext(self.epub_path)[0] + "_MP3s")
+            os.makedirs(mp3_export_dir)
             for _, mp3_path in mp3_files:
                 shutil.copy(mp3_path, mp3_export_dir)
             self.log_message.emit(f"MP3s saved to: {mp3_export_dir}")
 
-        shutil.rmtree(temp_dir, ignore_errors=True)
-        self.finished.emit(True, "Conversion completed successfully!")
+        self.finished.emit(True, f"Conversion completed successfully!\n{output_m4b}")
 
     def extract_text(self, epub_path):
         book = epub.read_epub(epub_path)
@@ -131,7 +168,7 @@ class Converter(QObject):
                 soup = BeautifulSoup(item.get_content(), 'html.parser')
                 
                 # Cleanup
-                for tag in soup(['script', 'style', 'img', 'svg']):
+                for tag in soup(['head', 'script', 'style', 'img', 'svg']):
                     tag.decompose()
                 
                 text = soup.get_text(separator=' ', strip=True)
@@ -149,6 +186,22 @@ class Converter(QObject):
                 chapters.append((title, text))
                 
         return chapters
+
+    def generate_with_retries(self, loop, text, output_file, waits=(5, 20)):
+        # A short network failure must not lose the chapters already done
+        for wait in waits:
+            try:
+                return loop.run_until_complete(self.generate_tts(text, output_file))
+            except (ValueError, TypeError):
+                raise # wrong voice, rate or volume: trying again is useless
+            except Exception as e:
+                self.log_message.emit(f"Failed ({e}). Trying again in {wait} seconds...")
+                end = time.monotonic() + wait
+                while time.monotonic() < end and not self.cancel_requested:
+                    time.sleep(0.2)
+                if self.cancel_requested:
+                    raise Exception("Cancelled by user.")
+        return loop.run_until_complete(self.generate_tts(text, output_file))
 
     async def generate_tts(self, text, output_file):
         import edge_tts
@@ -175,7 +228,6 @@ class Converter(QObject):
             '-c:a', 'aac',
             '-b:a', '64k',
             '-vn',
-            '-y',
             output_file
         ]
         
@@ -208,7 +260,7 @@ class Converter(QObject):
                 f.write("TIMEBASE=1/1000\n")
                 f.write(f"START={start}\n")
                 f.write(f"END={end}\n")
-                f.write(f"title={title}\n")
+                f.write(f"title={ffmeta_escape(title)}\n")
 
     def get_duration(self, file_path):
         cmd = [self.ffmpeg_path, '-i', file_path]

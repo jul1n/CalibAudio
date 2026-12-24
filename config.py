@@ -3,17 +3,26 @@
 from __future__ import (unicode_literals, division, absolute_import,
                         print_function)
 
-__license__   = 'GPL v3'
+__license__   = 'MIT'
 __copyright__ = '2025, Custom Plugin'
 __docformat__ = 'restructuredtext en'
 
 import os
-from PyQt5.Qt import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QToolButton, QFileDialog, QComboBox, QCheckBox, QGroupBox, QSpinBox, QDoubleSpinBox, QPushButton
+try:
+    from qt.core import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QToolButton, QFileDialog, QComboBox, QCheckBox, QGroupBox, QPushButton
+except ImportError:
+    from PyQt5.Qt import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QToolButton, QFileDialog, QComboBox, QCheckBox, QGroupBox, QPushButton
 from calibre.utils.config import JSONConfig
+
+try:
+    from calibre_plugins.edge_tts_audiobook import external_tools as tools
+except ImportError:
+    import external_tools as tools
 
 # Configuration defaults
 prefs = JSONConfig('plugins/edge_tts_audiobook')
-prefs.defaults['ffmpeg_path'] = ''
+prefs.defaults['ffmpeg_path'] = '' # Empty: FFmpeg is looked for in the PATH
+prefs.defaults['python_path'] = '' # Empty: a Python with edge-tts is looked for
 prefs.defaults['voice'] = 'fr-FR-RemyMultilingualNeural'  # Default to Remy
 prefs.defaults['rate'] = '+0%'
 prefs.defaults['volume'] = '+0%'
@@ -34,9 +43,10 @@ class ConfigWidget(QWidget):
         self.ffmpeg_group.setLayout(self.ffmpeg_layout)
         
         self.ffmpeg_path_layout = QHBoxLayout()
-        self.ffmpeg_label = QLabel('Chemin vers ffmpeg.exe :')
+        self.ffmpeg_label = QLabel('Chemin vers FFmpeg :')
         self.ffmpeg_path = QLineEdit(self)
         self.ffmpeg_path.setText(prefs['ffmpeg_path'])
+        self.ffmpeg_path.setPlaceholderText('Vide : recherche automatique')
         self.ffmpeg_browse_btn = QToolButton(self)
         self.ffmpeg_browse_btn.setText('...')
         self.ffmpeg_browse_btn.clicked.connect(self.browse_ffmpeg)
@@ -46,6 +56,26 @@ class ConfigWidget(QWidget):
         self.ffmpeg_path_layout.addWidget(self.ffmpeg_browse_btn)
         self.ffmpeg_layout.addLayout(self.ffmpeg_path_layout)
         self.l.addWidget(self.ffmpeg_group)
+
+        # Python with edge-tts (Calibre's own Python cannot install it)
+        self.python_group = QGroupBox('Python avec edge-tts')
+        self.python_layout = QHBoxLayout()
+        self.python_group.setLayout(self.python_layout)
+        self.python_label = QLabel('Chemin vers Python :')
+        self.python_path = QLineEdit(self)
+        self.python_path.setText(prefs['python_path'])
+        self.python_path.setPlaceholderText('Vide : recherche automatique')
+        self.python_browse_btn = QToolButton(self)
+        self.python_browse_btn.setText('...')
+        self.python_browse_btn.clicked.connect(self.browse_python)
+        self.python_check_btn = QPushButton('Vérifier')
+        self.python_check_btn.clicked.connect(self.check_python)
+
+        self.python_layout.addWidget(self.python_label)
+        self.python_layout.addWidget(self.python_path)
+        self.python_layout.addWidget(self.python_browse_btn)
+        self.python_layout.addWidget(self.python_check_btn)
+        self.l.addWidget(self.python_group)
 
         # TTS Settings
         self.tts_group = QGroupBox('Paramètres TTS (Edge)')
@@ -76,6 +106,8 @@ class ConfigWidget(QWidget):
         # Initial population with saved voice + common ones
         self.all_voices = [
             ('fr-FR-RemyMultilingualNeural', 'fr-FR-RemyMultilingualNeural (Male) - fr-FR'),
+            ('fr-FR-YvetteNeural', 'fr-FR-YvetteNeural (Female) - fr-FR'),
+            ('fr-FR-YvesNeural', 'fr-FR-YvesNeural (Male) - fr-FR'),
             ('fr-FR-DeniseNeural', 'fr-FR-DeniseNeural (Female) - fr-FR'),
             ('fr-FR-HenriNeural', 'fr-FR-HenriNeural (Male) - fr-FR'),
             ('fr-FR-VivienneMultilingualNeural', 'fr-FR-VivienneMultilingualNeural (Female) - fr-FR'),
@@ -96,7 +128,7 @@ class ConfigWidget(QWidget):
             self.all_voices.insert(0, (current_voice, current_voice))
 
         self.populate_combo()
-        self.voice_combo.setCurrentText(current_voice)
+        self.voice_combo.setCurrentIndex(self.voice_combo.findData(current_voice))
         
         self.tts_layout.addWidget(self.voice_combo)
 
@@ -145,9 +177,25 @@ class ConfigWidget(QWidget):
         self.l.addStretch()
 
     def browse_ffmpeg(self):
-        path, _ = QFileDialog.getOpenFileName(self, 'Choisir ffmpeg.exe', filter='Executables (*.exe)')
+        self.browse_program(self.ffmpeg_path, 'Choisir FFmpeg')
+
+    def browse_python(self):
+        self.browse_program(self.python_path, 'Choisir Python')
+
+    def browse_program(self, field, title):
+        programs = 'Executables (*.exe)' if os.name == 'nt' else 'Tous les fichiers (*)'
+        path, _ = QFileDialog.getOpenFileName(self, title, filter=programs)
         if path:
-            self.ffmpeg_path.setText(path)
+            field.setText(path)
+
+    def check_python(self):
+        from calibre.gui2 import error_dialog, info_dialog
+        try:
+            path, version = tools.find_python(self.python_path.text())
+        except tools.ToolError as e:
+            error_dialog(self, 'edge-tts introuvable', str(e), show=True)
+        else:
+            info_dialog(self, 'edge-tts trouvé', f"{version}\n{path}", show=True)
 
     def populate_combo(self):
         self.voice_combo.clear()
@@ -155,34 +203,20 @@ class ConfigWidget(QWidget):
             self.voice_combo.addItem(v_disp, v_id)
 
     def load_voices(self):
-        import subprocess
-        import json
-        import sys
-        
         self.refresh_btn.setEnabled(False)
         self.refresh_btn.setText("Chargement...")
         
         try:
-            # Run a python one-liner to get json of voices
-            cmd_json = [sys.executable, '-c', "import asyncio; import edge_tts; import json; print(json.dumps(asyncio.run(edge_tts.list_voices())))"]
-            
-            startupinfo = None
-            if os.name == 'nt':
-                startupinfo = subprocess.STARTUPINFO()
-                startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-            
-            process = subprocess.Popen(cmd_json, stdout=subprocess.PIPE, stderr=subprocess.PIPE, startupinfo=startupinfo)
-            stdout, stderr = process.communicate()
-            
-            if process.returncode != 0:
-                raise Exception(f"Erreur (edge-tts non installé ?): {stderr.decode('utf-8', errors='ignore')}")
-
-            voices_data = json.loads(stdout.decode('utf-8'))
-            self.all_voices = []
+            python, _ = tools.find_python(self.python_path.text())
+            voices_data = tools.list_voices(python)
+            # Known voices are kept: Microsoft no longer lists some of them (Remy, Denise)
+            # although they still work, and losing the chosen one would select another at random.
+            known = {v_id for v_id, _ in self.all_voices}
             for v in voices_data:
-                # Format: Name (Gender) - Language
-                display = f"{v['ShortName']} ({v['Gender']}) - {v['Locale']}"
-                self.all_voices.append((v['ShortName'], display))
+                if v['ShortName'] not in known:
+                    # Format: Name (Gender) - Language
+                    display = f"{v['ShortName']} ({v['Gender']}) - {v['Locale']}"
+                    self.all_voices.append((v['ShortName'], display))
             
             self.filter_voices()
             self.refresh_btn.setText("Liste actualisée !")
@@ -210,18 +244,16 @@ class ConfigWidget(QWidget):
             self.voice_combo.setCurrentIndex(idx)
 
     def save_settings(self):
-        prefs['ffmpeg_path'] = self.ffmpeg_path.text()
+        prefs['ffmpeg_path'] = self.ffmpeg_path.text().strip()
+        prefs['python_path'] = self.python_path.text().strip()
         
-        # Get selected voice data
+        # The list is editable: the selected entry only counts if its text was not changed
         idx = self.voice_combo.currentIndex()
-        if idx >= 0:
-            voice_data = self.voice_combo.itemData(idx)
-            if voice_data:
-                prefs['voice'] = voice_data
-            else:
-                prefs['voice'] = self.voice_combo.currentText()
-        else:
-            prefs['voice'] = self.voice_combo.currentText()
+        text = self.voice_combo.currentText().strip()
+        if idx >= 0 and text == self.voice_combo.itemText(idx) and self.voice_combo.itemData(idx):
+            prefs['voice'] = self.voice_combo.itemData(idx)
+        elif text:
+            prefs['voice'] = text
             
         prefs['rate'] = self.rate_edit.text()
         prefs['volume'] = self.vol_edit.text()

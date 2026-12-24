@@ -2,7 +2,7 @@ const $ = (s) => document.querySelector(s);
 
 // ---------------------------------------------------------------- Aperçu des voix
 // Voix proposées par défaut dans le plugin (config.py)
-const PLUGIN_VOICES = ["fr-FR-RemyMultilingualNeural", "fr-FR-DeniseNeural", "fr-FR-HenriNeural", "fr-FR-VivienneMultilingualNeural"];
+const PLUGIN_VOICES = ["fr-FR-RemyMultilingualNeural", "fr-FR-YvetteNeural", "fr-FR-YvesNeural", "fr-FR-DeniseNeural", "fr-FR-HenriNeural", "fr-FR-VivienneMultilingualNeural"];
 const select = $("#voice"), rate = $("#rate"), play = $("#play"), textEl = $("#excerpt-text");
 const synth = window.speechSynthesis;
 const original = textEl.textContent;
@@ -32,8 +32,8 @@ function loadVoices() {
   }));
   const neural = voices.filter(pluginName).length;
   $("#voice-note").textContent = neural
-    ? `${neural} voix neuronales disponibles (★) : ce sont celles du plugin.`
-    : "Votre navigateur ne propose pas les voix neuronales Edge : l’aperçu utilise une voix du système, le plugin sonnera mieux. Ouvrez cette page dans Microsoft Edge pour entendre le vrai rendu.";
+    ? `${neural} voix neuronales en ligne (★), du même service que celles du plugin.`
+    : "Votre navigateur ne propose pas les voix neuronales Edge : l’aperçu utilise une voix du système. Ouvrez cette page dans Microsoft Edge pour vous faire une idée du rendu.";
   updateSetting();
 }
 function updateSetting() {
@@ -75,7 +75,7 @@ play.addEventListener("click", () => {
 });
 
 // ---------------------------------------------------------------- Conversion simulée
-// Mêmes messages que le journal du plugin (worker.py)
+// Messages proches du journal du plugin (worker.py) ; rien n'est converti ni envoyé
 const CHAPTERS = [
   "Dans lequel Phileas Fogg et Passepartout s’acceptent réciproquement, l’un comme maître, l’autre comme domestique",
   "Où Passepartout est convaincu qu’il a enfin trouvé son idéal",
@@ -106,7 +106,7 @@ start.addEventListener("click", async () => {
   bar.style.width = "0";
   const voice = $("#plugin-setting").textContent.split(" · ")[0];
   line(`Voix : ${voice} · vitesse ${rateText()} · 48k`);
-  line("Extraction du texte de l’EPUB…");
+  line("Extraction du texte de l'EPUB...");
   await wait(500);
   line(`${TOTAL} chapitres trouvés.`);
   for (let i = 0; i < TOTAL; i++) {
@@ -117,12 +117,12 @@ start.addEventListener("click", async () => {
     bar.style.width = `${((i + 1) / (TOTAL + 1)) * 100}%`;
     await wait(i < 5 ? 380 : 45);
   }
-  line("Assemblage des chapitres avec FFmpeg…");
+  line("Début de l'assemblage avec FFmpeg...");
   await wait(700);
-  line("Fichier M4B créé : audiobook.m4b", "ok");
-  line("Format M4B ajouté à la fiche du livre.", "ok");
+  line("Format M4B ajouté avec succès.", "ok");
+  line("(simulation : aucun fichier n’a été créé)", "quiet");
   bar.style.width = "100%";
   $("#result").hidden = false;
   start.disabled = false;
-  start.textContent = "Relancer la démonstration";
+  start.textContent = "Relancer la simulation";
 });

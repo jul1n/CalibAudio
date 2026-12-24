@@ -4,9 +4,14 @@ from __future__ import (unicode_literals, division, absolute_import,
                         print_function)
 
 import os
-from PyQt5.Qt import QAction, QMenu, QDialog, QVBoxLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QMessageBox, pyqtSignal, QThread, QTextEdit
+try:
+    from qt.core import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, pyqtSignal, QThread, QTextEdit
+except ImportError:
+    from PyQt5.Qt import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, pyqtSignal, QThread, QTextEdit
 from calibre.gui2.actions import InterfaceAction
-from calibre.gui2 import error_dialog, info_dialog, get_icons
+# get_icons is not imported: Calibre adds it to every module of a plugin,
+# and it does not exist in calibre.gui2 (importing it prevented the plugin from loading).
+from calibre.gui2 import error_dialog, info_dialog, question_dialog
 
 # Import our components
 try:
@@ -55,19 +60,15 @@ class EdgeTTSAction(InterfaceAction):
             prefs['welcome_shown'] = True
 
     def show_dialog(self):
+        if getattr(self, 'running', False):
+            return error_dialog(self.gui, 'Conversion en cours', 'Attendez la fin de la conversion en cours, ou annulez-la.', show=True)
+
         # Check if a book is selected
         rows = self.gui.current_view().selectionModel().selectedRows()
         if not rows or len(rows) == 0:
             return error_dialog(self.gui, 'Aucune sélection', 'Veuillez sélectionner un livre.', show=True)
         
-        # We only handle the first selected book for now, or loop?
-        # Specification says: "Si plusieurs livres sont sélectionnés, traiter un par un".
-        # For simplicity in this version, let's take the first one and warn if multiple.
-        
-        if len(rows) > 1:
-            # Ideally we would loop, but let's start with one.
-            pass 
-
+        # Only the first selected book is converted: the dialog says so if there are several.
         book_id = self.gui.library_view.model().id(rows[0])
         db = self.gui.current_db
         
@@ -79,10 +80,18 @@ class EdgeTTSAction(InterfaceAction):
 
         # Show Configuration / Confirmation Dialog
         # We reuse the ConfigWidget but wrap it in a Dialog that has "Start" button
-        dlg = RunDialog(self.gui, epub_path)
-        if dlg.exec_() == QDialog.Accepted:
+        dlg = RunDialog(self.gui, epub_path, len(rows))
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            opts = dlg.get_options()
+            opts['replace_m4b'] = False
+            if db.has_format(book_id, 'M4B', index_is_id=True):
+                if not question_dialog(self.gui, 'Livre audio déjà présent',
+                                       'Ce livre possède déjà un fichier M4B. Il sera remplacé et ne pourra pas être récupéré. Continuer ?',
+                                       default_yes=False):
+                    return
+                opts['replace_m4b'] = True
             # Start conversion
-            self.start_conversion(book_id, epub_path, dlg.get_options())
+            self.start_conversion(book_id, epub_path, opts)
 
     def start_conversion(self, book_id, epub_path, opts):
         # Create progress dialog
@@ -104,6 +113,7 @@ class EdgeTTSAction(InterfaceAction):
         
         self.pd.canceled.connect(self.cancel_worker)
         
+        self.running = True
         self.thread.start()
 
     def cancel_worker(self):
@@ -111,16 +121,17 @@ class EdgeTTSAction(InterfaceAction):
             self.worker.cancel_requested = True
 
     def conversion_finished(self, success, message):
+        self.running = False
         self.pd.close()
         if success:
-            info_dialog(self.gui, 'Succès', message, show=True)
             self.gui.library_view.model().refresh_ids([self.worker.book_id])
             self.gui.tags_view.recount()
+            info_dialog(self.gui, 'Succès', message, show=True)
         else:
             error_dialog(self.gui, 'Erreur', f"Une erreur est survenue :\n{message}", show=True)
 
 class RunDialog(QDialog):
-    def __init__(self, parent, book_path):
+    def __init__(self, parent, book_path, selected=1):
         QDialog.__init__(self, parent)
         self.setWindowTitle("Convertir en Livre Audio")
         self.resize(500, 400)
@@ -129,7 +140,13 @@ class RunDialog(QDialog):
         
         lbl = QLabel(f"Livre sélectionné : {os.path.basename(book_path)}")
         layout.addWidget(lbl)
-        
+        if selected > 1:
+            layout.addWidget(QLabel(f"{selected} livres sont sélectionnés : seul celui-ci sera converti."))
+
+        privacy = QLabel("Le texte du livre sera envoyé par Internet au service de voix de Microsoft, qui renvoie l'audio.")
+        privacy.setWordWrap(True)
+        layout.addWidget(privacy)
+
         self.conf = ConfigWidget()
         layout.addWidget(self.conf)
         
@@ -149,8 +166,8 @@ class RunDialog(QDialog):
         super().accept()
 
     def get_options(self):
-        # Reload prefs as they were saved
-        return prefs
+        # A copy: changing the settings during a conversion must not affect it
+        return {name: prefs[name] for name in prefs.defaults}
 
 class ProgressDialog(QDialog):
     canceled = pyqtSignal()
