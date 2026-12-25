@@ -4,96 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CalibAudio — vos EPUB en livres audio M4B, dans Calibre</title>
-<meta name="description" content="Plugin Calibre qui convertit un EPUB en livre audio M4B chapitré avec les voix neuronales en ligne de Microsoft et FFmpeg. Le texte du livre est envoyé à Microsoft. Démonstration, aperçu des voix et installation.">
-<meta name="theme-color" content="#151918">
+<meta name="description" content="Plugin Calibre qui convertit un EPUB en livre audio M4B chapitré avec les voix neuronales en ligne de Microsoft et FFmpeg. Le texte du livre est envoyé à Microsoft. Machine en 3D à essayer, aperçu des voix et installation.">
+<meta name="theme-color" content="#a9d4f4">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="CalibAudio : un livre entre, un livre audio sort">
+<meta property="og:description" content="Plugin Calibre : vos EPUB deviennent des M4B avec chapitres. Essayez la machine en 3D.">
+<meta property="og:url" content="https://jul1n.github.io/CalibAudio/">
+<meta property="og:image" content="https://jul1n.github.io/CalibAudio/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Machine en 3D : un livre descend dans une fente, une bobine se remplit d’anneaux colorés.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jul1n.github.io/CalibAudio/">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="shared.css">
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="page.css">
+<script>try{if(localStorage.getItem("calibaudio-theme")==="sombre")document.documentElement.dataset.theme="sombre"}catch(e){}document.documentElement.classList.add("js")</script>
+<script type="module" src="page.js"></script>
 </head>
 <body>
-<a class="skip" href="#ecouter">Aller à la démonstration</a>
+<a class="skip" href="#machine">Aller à la machine</a>
+<div class="scene-fond">
 <header>
-  <a class="brand" href="#">calibaudio<span>♪</span></a>
+  <a class="brand" href="#"><img src="icon.png" alt="" width="36" height="36">CalibAudio</a>
   <nav aria-label="Navigation principale">
-    <a href="#ecouter">Démonstration</a>
+    <a href="#ecouter">Écouter</a>
     <a href="#installer">Installer</a>
     <a href="https://github.com/jul1n/CalibAudio" target="_blank" rel="noopener">GitHub ↗</a>
+    <button type="button" id="theme">Thème sombre</button>
   </nav>
 </header>
 <main>
-  <section class="hero">
-    <p class="eyebrow">PLUGIN CALIBRE · EPUB → M4B</p>
-    <h1>Votre bibliothèque<br><em>se met à parler.</em></h1>
-    <div class="hero-side">
-      <p>Sélectionnez un EPUB dans Calibre, choisissez une voix : le texte est envoyé au service de voix en ligne de Microsoft, qui renvoie l’audio, puis FFmpeg assemble un livre audio M4B chapitré, rangé dans la fiche du livre.</p>
-      <div class="cta">
-        <a class="primary" href="CalibAudio-plugin.zip" download>Télécharger le plugin</a>
-        <a class="secondary" href="#ecouter">Écouter un aperçu ↓</a>
+<section class="hero" aria-labelledby="titre">
+  <div class="intro">
+    <h1 id="titre"><span>Un livre entre.</span> <span>Un livre audio sort.</span></h1>
+    <p>CalibAudio est un plugin Calibre. Choisissez un EPUB et une voix : le texte part au service de voix en ligne de Microsoft, qui renvoie l’audio, puis FFmpeg assemble un M4B avec chapitres, rangé dans la fiche du livre.</p>
+    <p class="cta"><a class="primary" href="CalibAudio-plugin.zip" download>Télécharger le plugin</a></p>
+    <p class="quiet">Windows, Calibre 5 ou plus récent, FFmpeg et Python requis. Prévu aussi pour macOS et Linux, mais pas essayé.</p>
+  </div>
+  <div class="scene" id="machine" role="slider" tabindex="0" aria-label="Chapitre sous le bras de lecture" aria-describedby="aide" aria-valuemin="1" aria-valuemax="37" aria-valuenow="21" aria-valuetext="Chapitre XXI"><svg class="repli" viewBox="0 0 800 500" aria-hidden="true" focusable="false"><rect x="20" y="40" width="760" height="420" rx="34" fill="#f3e7cf"/><circle cx="560" cy="250" r="196" fill="#17395c"/><g fill="none" stroke-width="7"><circle cx="560" cy="250" r="61.5" stroke="#2E8FE6"/><circle cx="560" cy="250" r="68.5" stroke="#F4B52E"/><circle cx="560" cy="250" r="75.5" stroke="#E9573B"/><circle cx="560" cy="250" r="82.5" stroke="#F7EBD2"/><circle cx="560" cy="250" r="89.5" stroke="#6FC3B2"/><circle cx="560" cy="250" r="96.5" stroke="#23598F"/><circle cx="560" cy="250" r="103.5" stroke="#2E8FE6"/><circle cx="560" cy="250" r="110.5" stroke="#F4B52E"/><circle cx="560" cy="250" r="117.5" stroke="#E9573B"/><circle cx="560" cy="250" r="124.5" stroke="#F7EBD2"/><circle cx="560" cy="250" r="131.5" stroke="#6FC3B2"/><circle cx="560" cy="250" r="138.5" stroke="#23598F"/><circle cx="560" cy="250" r="145.5" stroke="#2E8FE6"/><circle cx="560" cy="250" r="152.5" stroke="#F4B52E"/><circle cx="560" cy="250" r="159.5" stroke="#E9573B"/><circle cx="560" cy="250" r="166.5" stroke="#F7EBD2"/><circle cx="560" cy="250" r="173.5" stroke="#6FC3B2"/><circle cx="560" cy="250" r="180.5" stroke="#23598F"/></g><circle cx="560" cy="250" r="56" fill="#dfe5ea"/><circle cx="560" cy="250" r="14" fill="#e9573b"/><path d="M70 235v150q0 30 30 30h330q70 0 130 18" fill="none" stroke="#fffaf0" stroke-width="12"/><path d="M250 415h180q70 0 130 18" fill="none" stroke="#2e8fe6" stroke-width="12"/><circle cx="104" cy="380" r="28" fill="#dfe5ea"/><rect x="188" y="352" width="130" height="50" rx="8" fill="#17395c"/><rect x="110" y="66" width="190" height="250" fill="#23598f"/><rect x="122" y="78" width="166" height="226" fill="none" stroke="#fff6e3" stroke-width="3"/><g fill="#fff6e3" font-family="Bahnschrift,Arial Narrow,sans-serif" font-size="27" text-anchor="middle"><text x="205" y="124">Le Tour</text><text x="205" y="156">du monde</text><text x="205" y="188" font-size="18">Jules Verne</text></g><path d="M740 84 640 330" stroke="#aab6c1" stroke-width="10" stroke-linecap="round"/><circle cx="740" cy="84" r="24" fill="#17395c"/><rect x="622" y="318" width="26" height="36" rx="5" fill="#e9573b" transform="rotate(22 635 336)"/></svg></div>
+  <div class="pupitre" id="pupitre">
+    <fieldset class="livres"><legend>Livre dans la machine</legend>
+      <label><input type="radio" name="livre" value="tour" checked><span>Le Tour du monde</span></label>
+      <label><input type="radio" name="livre" value="essai"><span>Carnet d’essai</span></label>
+      <label class="fichier"><input type="file" id="epub" accept=".epub,application/epub+zip"><span>Votre EPUB…</span></label>
+    </fieldset>
+    <button type="button" class="primary" id="start">Convertir le livre</button>
+    <div class="ctl"><span id="lib-chap">Chapitre</span><div class="pas" role="group" aria-labelledby="lib-chap"><button type="button" id="avant" aria-label="Chapitre précédent">◀</button><output id="numero">21 / 37</output><button type="button" id="apres" aria-label="Chapitre suivant">▶</button></div></div>
+    <label class="ctl vitesse"><span>Vitesse de la voix <output class="taux">+0 %</output></span><input type="range" id="rate" min="-50" max="50" step="5" value="0"></label>
+    <label class="ctl"><span>Voix</span><select id="voix">
+      <option value="fr-FR-RemyMultilingualNeural">Rémy</option><option value="fr-FR-YvetteNeural">Yvette</option><option value="fr-FR-YvesNeural">Yves</option><option value="fr-FR-DeniseNeural">Denise</option><option value="fr-FR-HenriNeural">Henri</option><option value="fr-FR-VivienneMultilingualNeural">Vivienne</option></select></label>
+    <button type="button" class="secondary" id="deployer" aria-pressed="false">Déployer la bobine</button>
+  </div>
+  <p class="aide" id="aide"><span id="mesure">Durée estimée du livre : à calculer.</span> Faites tourner la bobine, touchez un anneau, tournez le bouton de vitesse, ou utilisez les flèches du clavier. <strong>Simulation : rien n’est converti ni envoyé.</strong></p>
+  <noscript><p class="aide">Avec JavaScript, cette machine se manipule en 3D et l’on peut écouter un extrait.</p></noscript>
+  <p class="sr" role="status" id="annonce"></p>
+</section>
+</main>
+</div>
+
+<div class="suite">
+  <section id="conversion" aria-labelledby="t-conv">
+    <h2 id="t-conv">Chaque anneau est un repère du M4B</h2>
+    <p class="chapo">Le plugin lit l’EPUB fichier par fichier. Chacun, le plus souvent un chapitre, devient un repère, avec le titre de la table des matières. Les textes de moins de 100 caractères, comme une page de titre, ne sont pas lus. Ouvrez un EPUB à vous pour voir son découpage : il est analysé dans cette page et ne quitte pas votre appareil.</p>
+    <div class="conv">
+      <div>
+        <h3 id="t-reperes">Repères de « <span id="nom-livre">Le Tour du monde en quatre-vingts jours</span> »</h3>
+        <ol id="reperes" aria-labelledby="t-reperes"><li class="attente">La liste s’affiche quand la page est active.</li></ol>
+        <p class="quiet" id="ignores"></p>
       </div>
-      <p class="quiet">Windows · Calibre 5 ou plus récent · FFmpeg et Python requis. Prévu aussi pour macOS et Linux, mais pas essayé.</p>
-      <p class="quiet"><strong>Version 1.1.0.</strong> Les versions précédentes ne pouvaient convertir aucun livre. Celle-ci est réparée et essayée dans Calibre 9.21 sur Windows.</p>
+      <div>
+        <h3 id="t-journal">Journal du plugin, simulé</h3>
+        <div class="log" id="log" role="log" aria-live="off" aria-labelledby="t-journal" tabindex="0"><p class="quiet">Lancez la conversion : le journal s’affichera ici.</p></div>
+        <details><summary>Le fichier de repères écrit pour FFmpeg</summary><pre id="meta" tabindex="0" aria-label="Fichier de repères"></pre></details>
+      </div>
     </div>
+    <p class="quiet">La durée est une estimation : 15 caractères par seconde à vitesse normale, hypothèse de cette page. La taille en découle, au débit par défaut du plugin, 48 kbit/s. Les longueurs des deux livres d’exemple sont inventées.</p>
   </section>
 
-  <section id="ecouter">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">ÉCOUTER</p>
-        <h2>Choisissez une voix</h2>
-      </div>
-      <p>L’aperçu utilise les voix de votre navigateur, pas le plugin. Dans Microsoft Edge, les voix « Online » viennent du même service que celles du plugin : l’extrait est alors envoyé à Microsoft.</p>
+  <section id="ecouter" aria-labelledby="t-ecouter">
+    <h2 id="t-ecouter">Écoutez avant de convertir</h2>
+    <p class="chapo">L’aperçu utilise les voix de votre navigateur, pas le plugin. Dans Microsoft Edge, les voix « Online » viennent du même service que celles du plugin : l’extrait est alors envoyé à Microsoft.</p>
+    <blockquote>
+      <p id="excerpt-text">En l’année 1872, la maison portant le numéro 7 de Saville-row, Burlington Gardens — maison dans laquelle Sheridan mourut en 1814 —, était habitée par Phileas Fogg, esq., l’un des membres les plus singuliers et les plus remarqués du Reform-Club de Londres, bien qu’il semblât prendre à tâche de ne rien faire qui pût attirer l’attention.</p>
+      <footer>Jules Verne, <cite>Le Tour du monde en quatre-vingts jours</cite>, chapitre I</footer>
+    </blockquote>
+    <div class="controls">
+      <button type="button" class="primary" id="play">Écouter l’extrait</button>
+      <label class="ctl"><span>Voix du navigateur</span><select id="voice"><option>Aucune voix trouvée</option></select></label>
+      <label class="ctl vitesse"><span>Vitesse <output class="taux">+0 %</output></span><input type="range" id="rate2" min="-50" max="50" step="5" value="0"></label>
     </div>
-    <div class="panel listen">
-      <blockquote class="excerpt" id="excerpt">
-        <p class="excerpt-head">Jules Verne · <cite>Le Tour du monde en quatre-vingts jours</cite> · chapitre I</p>
-        <p id="excerpt-text">En l’année 1872, la maison portant le numéro 7 de Saville-row, Burlington Gardens — maison dans laquelle Sheridan mourut en 1814 —, était habitée par Phileas Fogg, esq., l’un des membres les plus singuliers et les plus remarqués du Reform-Club de Londres, bien qu’il semblât prendre à tâche de ne rien faire qui pût attirer l’attention.</p>
-      </blockquote>
-      <div class="controls">
-        <label class="ctl"><span>Voix</span><select id="voice"></select></label>
-        <label class="ctl"><span>Vitesse <output id="rate-out">+0 %</output></span><input type="range" id="rate" min="-50" max="50" step="5" value="0"></label>
-        <button type="button" class="primary" id="play">▶ Écouter</button>
-      </div>
-      <p class="quiet" id="voice-note" role="status"></p>
-      <p class="setting">Réglage équivalent dans le plugin : <code id="plugin-setting">fr-FR-DeniseNeural · +0%</code></p>
-    </div>
+    <p class="quiet" id="voice-note" role="status"></p>
+    <p>Réglage équivalent dans le plugin : <code id="plugin-setting">fr-FR-RemyMultilingualNeural · +0%</code></p>
   </section>
 
-  <section id="conversion">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">CONVERTIR</p>
-        <h2>Du livre au fichier</h2>
-      </div>
-      <p>Une simulation très accélérée, qui ne convertit rien et n’envoie rien. Le plugin passe par ces étapes, mais un vrai livre demande bien plus de temps.</p>
-    </div>
-    <div class="panel convert">
-      <div class="convert-side">
-        <div class="book-card">
-          <span class="fmt">EPUB</span>
-          <strong>Le Tour du monde en quatre-vingts jours</strong>
-          <span class="quiet">Jules Verne · 37 chapitres</span>
-        </div>
-        <button type="button" class="primary" id="start">Lancer la simulation</button>
-        <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
-        <div class="book-card result" id="result" hidden>
-          <span class="fmt m4b">M4B</span>
-          <strong>Fin de la simulation</strong>
-          <span class="quiet">Le plugin ajouterait ici un M4B de 37 chapitres à la fiche du livre.</span>
-        </div>
-      </div>
-      <div class="log" id="log" role="log" aria-live="polite" aria-label="Journal de conversion"><p class="quiet">Le journal de la simulation s’affichera ici.</p></div>
-    </div>
-  </section>
-
-  <section id="installer">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">INSTALLER</p>
-        <h2>En quatre étapes</h2>
-      </div>
-      <p>Une seule fois : ensuite, un bouton dans la barre d’outils de Calibre.</p>
-    </div>
+  <section id="installer" aria-labelledby="t-inst">
+    <h2 id="t-inst">Installer, une seule fois</h2>
+    <p class="chapo">Ensuite, tout part d’un bouton dans la barre d’outils de Calibre.</p>
     <ol class="steps">
       <li><h3>FFmpeg</h3><p>Téléchargez <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener">FFmpeg</a> (version statique) et notez le chemin de <code>ffmpeg.exe</code>, par exemple <code>C:\ffmpeg\bin\ffmpeg.exe</code>.</p></li>
       <li><h3>Python et edge-tts</h3><p>Installez <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a>, puis dans une invite de commandes : <code>py -m pip install edge-tts</code>. Le plugin cherche ce Python tout seul. Celui de Calibre ne convient pas.</p></li>
@@ -102,27 +109,19 @@
     </ol>
   </section>
 
-  <section>
-    <div class="grid3">
-      <div>
-        <h3>Des chapitres, pas un bloc</h3>
-        <p>Chaque fichier interne de l’EPUB, le plus souvent un chapitre, devient un repère du M4B, avec le titre de la table des matières. Les textes de moins de 100 caractères, comme une page de titre, ne sont pas lus.</p>
-      </div>
-      <div>
-        <h3>Sans Calibre ?</h3>
-        <p>La <a href="https://github.com/jul1n/CalibAudio/tree/master/CalibAudioStandalone" target="_blank" rel="noopener">version autonome</a> fait la même conversion depuis une petite fenêtre Python, en anglais, sans bibliothèque Calibre. Elle envoie aussi le texte à Microsoft.</p>
-      </div>
-      <div>
-        <h3>Sans rien installer ?</h3>
-        <p><a href="https://jul1n.github.io/AudioLivreur/" target="_blank" rel="noopener">AudioLivreur</a> transforme vos livres en audio directement dans le navigateur.</p>
-      </div>
-    </div>
-    <p class="quiet note">Pendant la conversion, tout le texte du livre est envoyé par Internet au service de voix de Microsoft : évitez les textes confidentiels. Le plugin passe par edge-tts, un outil libre que Microsoft ne garantit pas ; il peut cesser de fonctionner si le service change.</p>
+  <section class="savoir" aria-labelledby="t-savoir">
+    <h2 id="t-savoir">À savoir avant de commencer</h2>
+    <dl>
+      <div><dt>Votre texte passe par Microsoft</dt><dd>Pendant la conversion, tout le texte du livre est envoyé par Internet au service de voix de Microsoft : évitez les textes confidentiels. Le plugin passe par edge-tts, un outil libre que Microsoft ne garantit pas ; il peut cesser de fonctionner si le service change.</dd></div>
+      <div><dt>Version 1.1.0</dt><dd>Les versions précédentes ne pouvaient convertir aucun livre. Celle-ci est réparée et essayée dans Calibre 9.21 sur Windows.</dd></div>
+      <div><dt>Sans Calibre</dt><dd>La <a href="https://github.com/jul1n/CalibAudio/tree/master/CalibAudioStandalone" target="_blank" rel="noopener">version autonome</a> fait la même conversion depuis une petite fenêtre Python, en anglais, sans bibliothèque Calibre. Elle envoie aussi le texte à Microsoft.</dd></div>
+      <div><dt>Sans rien installer</dt><dd><a href="https://jul1n.github.io/AudioLivreur/" target="_blank" rel="noopener">AudioLivreur</a> transforme vos livres en audio directement dans le navigateur.</dd></div>
+    </dl>
   </section>
-</main>
-<footer>
-  <a class="brand" href="https://cosmics.fr/">cosmics<span>✳</span></a>
-  <p>CalibAudio · plugin Calibre libre</p>
+</div>
+<footer class="bas">
+  <a class="brand" href="https://cosmics.fr/">cosmics</a>
+  <p>CalibAudio, plugin Calibre libre</p>
   <a href="https://github.com/jul1n/CalibAudio" target="_blank" rel="noopener">Le code sur GitHub ↗</a>
 </footer>
 </body>
