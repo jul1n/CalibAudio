@@ -92,9 +92,9 @@ export async function lireEpub(fichier) {
     if (!e || !/html|xml/.test(e.getAttribute("media-type") || "")) continue;
     const nom = resoudre(base, e.getAttribute("href") || "");
     if (!zip.a(nom)) continue;
-    const longueur = [...texteLu(await zip.lire(nom))].length;
+    const texte = texteLu(await zip.lire(nom)), longueur = [...texte].length;
     if (longueur < MINIMUM) ignores.push({ nom, longueur });
-    else chapitres.push({ titre: carte.get(nom) || `Partie ${chapitres.length + 1}`, longueur });
+    else chapitres.push({ titre: carte.get(nom) || `Partie ${chapitres.length + 1}`, longueur, debut: texte.length > 420 ? `${texte.slice(0, 420).replace(/\s\S*$/, "")} …` : texte });
   }
   if (!chapitres.length) throw new Error("Aucun chapitre ou texte trouvé dans l’EPUB.");
   return { titre: net(tous(opf, "title")[0]?.textContent) || fichier.name, auteur: net(tous(opf, "creator")[0]?.textContent), chapitres, ignores };
